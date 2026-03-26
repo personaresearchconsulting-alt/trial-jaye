@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Assessment - Persona Research & Consulting</title>
+    <style>
+        :root { --navy: #0b2340; --gold: #d4a017; --gray: #f1f5f9; --white: #ffffff; --text: #334155; }
+        body { font-family: 'Inter', sans-serif; background-color: #e2e8f0; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text); }
+        .container { width: 100%; max-width: 800px; background: var(--white); padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 8px solid var(--navy); margin: 20px; text-align: center; }
+        .header h1 { color: var(--navy); margin: 0; font-size: 24px; text-transform: uppercase; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; text-align: left; }
+        @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } }
+        .menu-item { display: flex; flex-direction: column; padding: 20px; background: var(--gray); border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; transition: 0.3s; }
+        .menu-item:hover { border-color: var(--gold); transform: translateY(-3px); background: #fff; }
+        .menu-item b { color: var(--navy); font-size: 16px; }
+        .menu-item span { font-size: 13px; color: #64748b; margin-top: 5px; }
+        .footer { margin-top: 40px; font-size: 12px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+        /* Overlay untuk Lock */
+        #lock-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--navy); color: white; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; padding: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div id="lock-screen">
+    <h1 id="lock-title">Akses Dibatasi</h1>
+    <p id="lock-msg"></p>
+    <div style="margin-top:20px; font-size: 0.8em; opacity: 0.7;">Persona Research & Consulting</div>
+</div>
+
+<div class="container" id="main-content">
+    <div class="header">
+        <h1>Dashboard Assessment</h1>
+        <p>Silakan pilih modul simulasi di bawah ini:</p>
+    </div>
+
+    <div class="menu-grid">
+        <a href="huruf2.html" class="menu-item"><b>Assessment Huruf 2</b><span>Tes kecepatan & ketelitian.</span></a>
+        <a href="huruf3.html" class="menu-item"><b>Assessment Huruf 3</b><span>Tes daya tahan & konsistensi.</span></a>
+        <a href="word.html" class="menu-item"><b>CAT Microsoft Word</b><span>Uji pengolahan dokumen.</span></a>
+        <a href="excel.html" class="menu-item"><b>CAT Microsoft Excel</b><span>Uji pengolahan data & rumus.</span></a>
+        <a href="powerpoint.html" class="menu-item"><b>CAT Microsoft PowerPoint</b><span>Uji desain presentasi.</span></a>
+    </div>
+
+    <div class="footer">
+        Persona Research & Consulting<br>
+        WhatsApp: 0877 425 5786
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- KONFIGURASI ---
+        const EXPIRY_DATE = new Date("2026-04-02T23:59:59").getTime(); // 1 Minggu dari sekarang
+        const MAX_DEVICES = 3;
+        const APP_ID = "persona_assessment_v1";
+
+        const lockScreen = document.getElementById('lock-screen');
+        const lockMsg = document.getElementById('lock-msg');
+        const now = new Date().getTime();
+
+        // 1. Cek Expiry
+        if (now > EXPIRY_DATE) {
+            showLock("Masa berlaku link ini telah habis (Expired).<br>Silakan hubungi administrator untuk akses baru.");
+            return;
+        }
+
+        // 2. Cek Device Limit (Sederhana via LocalStorage)
+        // Catatan: Ini bekerja per browser. Jika user ganti browser, dihitung device baru.
+        let deviceID = localStorage.getItem(APP_ID + '_devid');
+        let registeredDevices = parseInt(localStorage.getItem(APP_ID + '_count') || "0");
+
+        if (!deviceID) {
+            if (registeredDevices >= MAX_DEVICES) {
+                showLock("Batas maksimal akses perangkat tercapai (Maks. 3 Device).");
+                return;
+            } else {
+                // Registrasi device baru
+                const newID = 'DEV-' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem(APP_ID + '_devid', newID);
+                localStorage.setItem(APP_ID + '_count', (registeredDevices + 1).toString());
+            }
+        }
+
+        function showLock(msg) {
+            lockScreen.style.display = 'flex';
+            lockMsg.innerHTML = msg;
+            document.getElementById('main-content').style.display = 'none';
+        }
+    })();
+</script>
+
+</body>
+</html>

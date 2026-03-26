@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAT MS WORD - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --gold: #D4AF37; --ivory: #FFFFF0; --black: #000000; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ivory); color: var(--black); margin: 0; padding: 10px; line-height: 1.4; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        .container { max-width: 850px; background: white; margin: auto; padding: 15px; border-radius: 10px; border-top: 6px solid var(--black); box-shadow: 0 4px 15px rgba(0,0,0,0.1); flex: 1; display: flex; flex-direction: column; }
+        
+        .header { text-align: center; border-bottom: 2px solid var(--gold); margin-bottom: 15px; padding-bottom: 10px; }
+        .header h2 { margin: 0; font-size: 1.2em; font-weight: 900; text-transform: uppercase; }
+        
+        /* Overlay Login */
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { background: white; padding: 30px; border-radius: 12px; text-align: center; border-top: 5px solid var(--gold); width: 90%; max-width: 400px; }
+        .login-box input { width: 100%; padding: 12px; margin: 15px 0; border: 2px solid #ddd; border-radius: 6px; font-size: 1em; text-align: center; }
+
+        .q-wrapper { display: none; width: 100%; }
+        .q-wrapper.active { display: block; animation: fadeIn 0.2s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .q-text { color: var(--black); font-weight: bold; font-size: 1.1em; margin-bottom: 15px; border-left: 4px solid var(--gold); padding-left: 10px; }
+        .options { display: grid; gap: 8px; }
+        .options label { display: flex; align-items: center; padding: 12px; background: #fefefe; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 1em; color: var(--black); transition: 0.2s; }
+        .options label:hover { background: #fff9e6; border-color: var(--gold); }
+        .options input { margin-right: 12px; transform: scale(1.3); accent-color: var(--black); }
+
+        .nav-footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid #eee; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-bottom: 15px; }
+        .nav-grid button { padding: 6px 0; font-size: 0.75em; border: 1px solid #ccc; background: white; cursor: pointer; border-radius: 4px; color: var(--black); }
+        .nav-grid button.done { background: var(--black); color: white; border-color: var(--black); }
+        .nav-grid button.current { border: 2px solid var(--gold); font-weight: bold; }
+
+        .btn-action { background: var(--black); color: white; border: none; padding: 12px 25px; font-weight: bold; cursor: pointer; border-radius: 6px; font-size: 1em; transition: 0.3s; margin: 5px; }
+        .btn-action:hover { background: var(--gold); color: var(--black); }
+        .btn-download { background: #28a745; }
+
+        #result-area { display: none; text-align: center; padding: 20px 0; }
+        .score-val { font-size: 4.5em; font-weight: bold; color: var(--black); margin: 5px 0; }
+        
+        .rekap-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.85em; text-align: left; }
+        .rekap-table th, .rekap-table td { border: 1px solid #ddd; padding: 10px; }
+        .rekap-table th { background: #f2f2f2; text-align: center; }
+        .status-benar { color: green; font-weight: bold; }
+        .status-salah { color: red; font-weight: bold; }
+
+        .page-footer { text-align: center; padding: 15px; font-size: 0.9em; color: var(--black); font-weight: bold; background: transparent; }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h3 style="margin-top:0;">SELAMAT DATANG</h3>
+        <p>Silakan masukkan nama peserta:</p>
+        <input type="text" id="userNameInput" placeholder="Ketik Nama Lengkap..." autocomplete="off">
+        <button class="btn-action" onclick="startQuiz()">MULAI SIMULASI</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <small style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">SIMULASI CAT MS WORD - PEMBAHASAN</small>
+    </div>
+
+    <form id="quizForm">
+        <div id="soalContainer"></div>
+        
+        <div id="result-area">
+            <h3 id="displayUserName" style="margin-bottom:0; color:var(--gold);"></h3>
+            <h2 style="margin:0;">HASIL SIMULASI</h2>
+            <div class="score-val" id="scoreText">0</div>
+            
+            <button type="button" class="btn-action btn-download" onclick="downloadPDF()">DOWNLOAD PDF PEMBAHASAN</button>
+            <button type="button" class="btn-action" onclick="location.reload()">ULANGI TES</button>
+
+            <div style="overflow-x: auto; margin-top: 20px;">
+                <table class="rekap-table" id="tableRekap">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">No</th>
+                            <th>Pertanyaan & Pembahasan</th>
+                            <th style="width: 100px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rekapBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="nav-footer" id="navFooter">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+            <button class="btn-action" id="prevBtn" onclick="move(-1)" disabled>KEMBALI</button>
+            <button class="btn-action" id="nextBtn" onclick="move(1)">LANJUT</button>
+        </div>
+        <div class="nav-grid" id="gridNav"></div>
+    </div>
+</div>
+
+<footer class="page-footer">
+    Persona Research & Consulting | WA: 0877 4251 5786
+</footer>
+
+<script>
+    let pesertaName = "";
+    const rawQuestions = [
+        {q: "Salah satu contoh system operasi dalam komputer adalah", o: ["Windows", "Monitor", "Ms-word", "Speaker", "Keyboard"], a: "a"},
+        {q: "Program aplikasi yang digunakan untuk pengolahan kata seperti membuat makalah, surat, skripsi disebut….", o: ["wordart", "microsoft excel", "wordpard", "microsoft word", "microsoft power point"], a: "d"},
+        {q: "Perintah untuk membuat presentasi baru adalah…", o: ["File-open", "Edit-new", "File-new", "Edit-save", "New- edit"], a: "c"},
+        {q: "page setup berfungsi untuk…", o: ["mengatur halaman", "mencetak kertas", "keluar dari tampilan", "membuka lembar kerja", "memprint data"], a: "a"},
+        {q: "insert-new slide berfungsi untuk…", o: ["menyisipkan slide baru", "menutupkan slide", "menyisipkan gambar", "mengatur halaman", "menyisipkan halaman"], a: "a"},
+        {q: "untuk mengatur tulisan adalah ..", o: ["format – font", "insert – font", "file – new", "edit- open", "format- tulisan"], a: "a"},
+        {q: "jenis perancangan presentasi baru yang masih kosong disebut…", o: ["autoconten wizard", "blank presentation", "desain template", "open existing presentation", "virgin persentation"], a: "b"},
+        {q: "baris yang berisi nama program dan nama file yang sedang aktif disebut..", o: ["menubar", "titlebar", "powerbar", "standarbar", "baris bar"], a: "b"},
+        {q: "pertintah untuk menyisipkan gambar adalah dari menu..", o: ["format", "insert", "file", "help", "Windows"], a: "b"},
+        {q: "Langkah-langkah yang tepat untuk menyisipkan tulisan seni dalam dokumen adalah….", o: ["Klik menu insert – picture – clip Art", "Klik menu file – picture – wordart", "Klik menu insert – wordart – picture", "Klik menu insert- picture- wordart", "Klik menu edit – picture – wordart"], a: "d"},
+        {q: "Membuat dokumen baru pada program Ms. Word dapat menggunakan perintah shortcut, yaitu…", o: ["Ctrl + N", "Ctrl + O", "Ctrl + S", "Ctrl + P", "Ctrl + X"], a: "a"},
+        {q: "Extention atau format data file dokumen yang disimpan pada program Microsoft word adalah…", o: ["Html", "Doc", "Ppt", "Mdb", "Xls"], a: "b"},
+        {q: "Untuk menentukan batas atau posisi naskah pada lembar kerja, maka pada menu page setup dapat dipilih perintah…", o: ["Page size", "Margin", "Other pages", "Spacing", "Indent"], a: "b"},
+        {q: "Cara membuat file atau dokumen baru pada program Microsoft Word 2007 adalah …", o: ["Office Button – New – Blank Dokumen", "Office Button – New – Open", "Home – New – Blank Dokumen", "Insert – New – Blank Dokumen", "Office Button – Home – New"], a: "a"},
+        {q: "Digunakan untuk mendeteksi kesalahan penulisan dan ejaan bahasa pada kalimat adalah …", o: ["Insert", "Auto Correct", "Find", "Replace", "Editing"], a: "b"},
+        {q: "File dokumen yang diketik menggunakan Microsoft Word, saat disimpan dalam bentuk format …", o: [".TXT", ".JPG", ".PPT", ".GIF", ".DOC"], a: "e"},
+        {q: "Merupakan bagian dari menu Page Layout dan berfungsi mempercatik Layout dokumen adalah …", o: ["Smart Art", "Theme", "Word Art", "Clip Art", "Design"], a: "b"},
+        {q: "Naskah yang terletak pada bagian bawah atau juga disebut catatan kaki disebut …", o: ["Footer", "Symbol", "Page Number", "Header", "Drop Cap"], a: "a"},
+        {q: "Bentuk variasi huruf yang diletakkan pada awal paragraph sehingga naskah terlihat menarik disebut …", o: ["Header", "Word Art", "Quick Part", "Text Box", "Drop Cap"], a: "e"},
+        {q: "Cara untuk membuat table secara otomatis dengan klik …", o: ["Insert – chart", "Insert – blank page", "Home – table", "Insert – table - tentukan jumlah baris dan kolom secara drag", "Insert – table – ketik jumlah baris"], a: "d"},
+        {q: "Aplikasi pengolah kata yang bertugas untuk mempermudah menyelesaikan tugas adalah...", o: ["Microsoft word", "Microsoft excel", "Microsoft access", "Microsoft power point", "Microsoft Outlook"], a: "a"},
+        {q: "Versi terbaru dari Microsoft Office adalah...", o: ["Office 365", "Office 2019", "Office 2007", "Office 2008", "Office 2010"], a: "a"},
+        {q: "Pada tahun berapakah Microsoft Office pertama kali rilis...", o: ["1991", "1992", "1990", "2000", "2014"], a: "c"},
+        {q: "Siapakah penemu Microsoft Word...", o: ["Mark Zuckerberg", "Jack Ma", "Daniel Zhang", "Bill Gates", "Paul Allen"], a: "d"},
+        {q: "Pada tahun berapa Microsoft Word menambahkan fitur baru bernama Element galeri...", o: ["2005", "2000", "2007", "2010", "2008"], a: "e"},
+        {q: "Versi pertama dari Microsoft Word di luncurkan pada tahun...", o: ["1983", "1990", "1993", "2007", "2008"], a: "a"},
+        {q: "Microsoft Word merupakan program WYSIWYG yang berarti...", o: ["Apa yang kamu tempuh...", "Layar sama dengan hasil cetak", "Apa yang kamu cari...", "Hasil kerja nyata", "Lihat dan lakukan"], a: "b"},
+        {q: "Dimanakah pertama kali peluncuran program Microsoft office...", o: ["Event COMDEX, Las Vegas", "Jerman", "Inggris", "Belanda", "Belgia"], a: "a"},
+        {q: "Microsoft Office 2007 merupakan versi...", o: ["Office 1.0", "Office 2.0", "Office 16", "Office 12.0", "Office 6.0"], a: "d"},
+        {q: "Pada tahun berapakah Microsoft Word dapat digunakan untuk perangakat MAC OS...", o: ["2008", "1990", "1983", "2007", "1985"], a: "e"},
+        {q: "Berikut adalah penggunaan MS Word untuk keperluan pendidikan, kecuali...", o: ["Edit video", "Laporan", "Surat", "Resume", "Proposal"], a: "a"},
+        {q: "Cara membuat dokumen baru di Microsoft Word 2007...", o: ["Klik file -> Feedback", "Office button -> New -> Blank document", "Klik file -> Save as", "Klik file -> open", "Account"], a: "b"},
+        {q: "Langkah untuk menambahkan gambar pada Microsoft Word...", o: ["Insert -> Symbol", "References -> Insert", "Insert -> Picture -> Pilih lokasi", "Mailings -> Envelopes", "Review"], a: "c"},
+        {q: "Langkah membuat tabel secara otomatis adalah...", o: ["Review", "Mailings", "Insert -> Picture", "Tabel -> Jumlah baris & kolom", "Insert -> Symbol"], a: "d"},
+        {q: "Langkah memberikan komentar pada Microsoft Word...", o: ["Insert -> Symbol", "Tabel -> AutoFit", "Insert -> Picture", "Mailings", "Review -> New Coment"], a: "e"},
+        {q: "Cara untuk menghapus komentar pada Microsoft Word...", o: ["Review -> Pilih Komentar -> Kanan Mouse -> Delete", "Insert", "Tabel", "Mailings", "Coment"], a: "a"},
+        {q: "Submenu untuk mengatur jarak baris kedua dan seterusnya...", o: ["Line", "Paragraph", "Line spacing", "First line", "Label"], a: "c"},
+        {q: "Tombol yang digunakan untuk membatalkan perintah disebut...", o: ["CTRL A", "CTRL C", "CTRL K", "CTRL Z", "CTRL +"], a: "d"},
+        {q: "Menu yang terdapat pada toolbar Microsoft Word, kecuali...", o: ["Home", "Layout", "File", "Insert", "Data"], a: "e"},
+        {q: "Tools yang berfungsi memberikan nomor pada setiap halaman...", o: ["Page number", "Header", "Footer", "Simbol", "Tabel"], a: "a"},
+        {q: "Tools untuk objek teks/gambar pada bagian atas lembar kerja...", o: ["Page number", "Header", "Footer", "Simbol", "Tabel"], a: "b"},
+        {q: "Tools untuk objek teks/gambar pada bagian bawah lembar kerja...", o: ["Page number", "Header", "Footer", "Simbol", "Tabel"], a: "c"},
+        {q: "Cara print atau mencetak di Microsoft Word 2010...", o: ["CTRL + F", "CTRL + Z", "CTRL + P", "CTRL + A", "CTRL + C"], a: "c"},
+        {q: "Cara melakukan convert dokumen menjadi pdf...", o: ["txt", "DOC", "JPEG", "PDF", "PNG"], a: "d"},
+        {q: "Sub menu untuk memunculkan daftar pustaka otomatis adalah...", o: ["Layout", "Table", "Mailings", "Table of content", "Heading"], a: "d"},
+        {q: "Perintah keyboard untuk cetak miring adalah...", o: ["Ctrl + I", "Ctrl + A", "Ctrl + U", "Ctrl + C"], a: "a"},
+        {q: "Tab untuk mengatur tampilan halaman dokumen adalah...", o: ["Home", "Insert", "View", "Reference"], a: "c"},
+        {q: "Untuk melakukan Justify suatu teks ikon nomor...", o: ["1", "2", "3", "4"], a: "d"},
+        {q: "Format ukuran kertas 210 x 297 mm adalah...", o: ["A4", "A5", "Letter", "Legal"], a: "a"},
+        {q: "Urutan perintah untuk menyisipkan gambar / foto adalah...", o: ["Insert - Chart", "Insert - Smart Art", "Insert - Shapes", "Insert - Picture"], a: "d"},
+        {q: "Cara membuat dokumen baru pada Microsoft Word 2007 adalah...", o: ["Office Button – New – Blank Dokument", "New – Open", "Home – New", "Insert – New"], a: "a"},
+        {q: "Digunakan untuk mendeteksi kesalahan ejaan adalah...", o: ["Insert", "Auto Correct", "Find", "Replace"], a: "b"},
+        {q: "Program yang sama dengan word adalah...", o: ["Chiwriter", "Lotus 123", "Quattro Pro", "Mac"], a: "b"},
+        {q: "Cara membuat sebuah tabel dengan garis tebal adalah...", o: ["Format-Font-Table", "Format-Border", "Format-Fill", "Format-Allignment"], a: "a"},
+        {q: "Shortcut Keys untuk masuk menu dalam MS Word Help adalah...", o: ["Alt+F1", "CTRL+Alt+F1", "F1", "CTRL+F1"], a: "c"},
+        {q: "Shortcut CTRL+E di dalam MS Word digunakan untuk...", o: ["Menu edit", "Export File", "Paragraf Center", "Exit"], a: "c"},
+        {q: "Bagaimana cara membuat teks rata kiri kanan?", o: ["Ctrl + L", "Ctrl + J", "Ctrl+ R", "Ctrl+E"], a: "b"},
+        {q: "Bagaimana cara membuat teks rata tengah?", o: ["Ctrl + L", "Ctrl + J", "Ctrl+ R", "Ctrl+E"], a: "d"},
+        {q: "Bagaimana menyimpan file yang sedang dikerjakan?", o: ["Ctrl + S", "Crtl + E", "Ctrl + O", "Ctrl+ J"], a: "a"},
+        {q: "Bagaimana membuka file yang telah disimpan?", o: ["Ctrl + S", "Crtl + E", "Ctrl + O", "Ctrl+ J"], a: "c"},
+        {q: "Bagaimana cara memilih semua huruf dengan keyboard?", o: ["Ctrl + A", "Ctrl + S", "Ctrl + Q", "Ctrl + C"], a: "a"},
+        {q: "Bagaimana cara mencetak file dengan keyboard?", o: ["Ctrl + A", "Ctrl + S", "Ctrl + Q", "Ctrl + C"], a: "c"},
+        {q: "Word adalah software yang di produksi oleh...", o: ["Macintosh", "Microsoft", "Linux", "Firefox"], a: "b"},
+        {q: "Cara cepat masuk ke menu page setup adalah...", o: ["Shift + PS", "Alt + F4", "Alt+FU", "Alt+F5"], a: "c"},
+        {q: "Jika ingin memberi tanda titik/angka di depan kalimat, menunya...", o: ["Format – Paragraph", "Insert- number", "Insert-bullets- numbering", "Format-bullets and numbering"], a: "c"},
+        {q: "CTRL + D digunakan untuk shortcut...", o: ["Paragraph", "Font", "Scroll Down", "Drawing"], a: "c"},
+        {q: "Program pengolah kata Microsoft Office adalah...", o: ["Ms. Acces", "Ms. Excel", "Ms. Word", "Ms. PowerPoint"], a: "c"},
+        {q: "Cara mengatur kertas dalam MS Word adalah...", o: ["File-Page-setup", "Format-Page-Setup", "Edit-Page-setup", "Insert-Page-Setup"], a: "a"},
+        {q: "Menggeser lembar kerja ke atas atau ke bawah menggunakan...", o: ["Layout button", "Scroll bar vertikal", "Ruller", "Scroll bar horizontal"], a: "b"},
+        {q: "Tab yang berisi ikon header dan footer adalah...", o: ["Home", "Insert", "Page Layout", "Reference"], a: "b"},
+        {q: "Menyimpan data dengan membuat dokumen baru memilih opsi...", o: ["File-Save As", "Edit-Copy", "Edit-Paste", "Semua Salah"], a: "a"},
+        {q: "Shortcut yang tepat agar tulisan rata kiri-kanan adalah...", o: ["CTRL + z", "CTRL + S", "CTRL + L", "CTRL + j"], a: "d"},
+        {q: "Susunan nama ikon Bold, Italic, Underline adalah...", o: ["U, B, I", "B, U, I", "I, B, U", "B, I, U"], a: "d"},
+        {q: "Membuat angka 2 pada CO2 adalah dengan cara...", o: ["Superscript", "Emboss", "Outline", "Foprmat-Font-Superscript"], a: "d"},
+        {q: "Mengubah tulisan rata kiri dan kanan digunakan...", o: ["Align Right", "Justify", "Align Left", "Center"], a: "b"},
+        {q: "File yang dihasilkan MS Word adalah...", o: [".doc", ".xls", ".ppt", ".mdb"], a: "a"},
+        {q: "Bagaimana cara membuat teks rata kanan?", o: ["Ctrl + L", "Ctrl + J", "Ctrl+ R", "Ctrl+E"], a: "a"},
+        {q: "Bagaimana cara membuat teks rata kiri?", o: ["Ctrl + L", "Ctrl + J", "Ctrl+ R", "Ctrl+E"], a: "c"},
+        {q: "Mengatur jarak baris/spasi menggunakan menu...", o: ["Format-line Spacing", "Edit-line spacing", "Format- paragraph- line spacing", "Edit-paragraph-line spacing"], a: "c"},
+        {q: "X2Y. angka 2 (pangkat) dapat dibuat dengan langkah...", o: ["Blok-Format-Font-Superscript", "Blok-Cell-Font", "Blok-Font-Number", "Blok-Autoformat"], a: "a"},
+        {q: "Mengubah nomor tertentu pada bullets and numbering digunakan...", o: ["Custumize", "None", "Bullets", "Symbol"], a: "c"},
+        {q: "Line between pada perintah column digunakan untuk membuat...", o: ["Garis miring", "Garis rangkap", "Garis pembatas", "Tebal garis"], a: "b"},
+        {q: "Langkah untuk membuat folder baru adalah...", o: ["File, delete", "File, cut", "File, copy", "File, new folder"], a: "d"}
+    ];
+
+    function startQuiz() {
+        const input = document.getElementById('userNameInput').value.trim();
+        if(input === "") { alert("Mohon masukkan nama Anda!"); return; }
+        pesertaName = input;
+        document.getElementById('login-overlay').style.display = 'none';
+        document.getElementById('displayUserName').textContent = "PESERTA: " + pesertaName.toUpperCase();
+    }
+
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    const questions = shuffle([...rawQuestions]);
+    let currentIdx = 0;
+    const cont = document.getElementById('soalContainer');
+    const grid = document.getElementById('gridNav');
+
+    questions.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = `q-wrapper ${i === 0 ? 'active' : ''}`;
+        div.id = `q${i}`;
+        let optHtml = '';
+        s.o.forEach((opt, idx) => {
+            const code = String.fromCharCode(97 + idx);
+            optHtml += `<label><input type="radio" name="ans${i}" value="${code}" onclick="handleAutoNext(${i})">${code.toUpperCase()}. ${opt}</label>`;
+        });
+        div.innerHTML = `<div class="q-text">${i + 1}. ${s.q}</div><div class="options">${optHtml}</div>`;
+        cont.appendChild(div);
+        const btn = document.createElement('button');
+        btn.id = `nav${i}`; btn.textContent = i + 1;
+        btn.onclick = () => jump(i);
+        grid.appendChild(btn);
+    });
+
+    function jump(idx) {
+        document.querySelector('.q-wrapper.active').classList.remove('active');
+        document.getElementById(`q${idx}`).classList.add('active');
+        currentIdx = idx; updateUI(); window.scrollTo(0,0);
+    }
+    function move(step) { let t = currentIdx + step; if(t >= 0 && t < questions.length) jump(t); }
+    function handleAutoNext(idx) { document.getElementById(`nav${idx}`).classList.add('done'); if(idx < questions.length - 1) setTimeout(() => move(1), 400); }
+    function updateUI() {
+        document.querySelectorAll('.nav-grid button').forEach(b => b.classList.remove('current'));
+        document.getElementById(`nav${currentIdx}`).classList.add('current');
+        document.getElementById('prevBtn').disabled = currentIdx === 0;
+        const nBtn = document.getElementById('nextBtn');
+        if(currentIdx === questions.length - 1) { nBtn.textContent = 'SELESAI'; nBtn.onclick = finish; }
+        else { nBtn.textContent = 'LANJUT'; nBtn.onclick = () => move(1); }
+    }
+
+    function finish() {
+        let benar = 0; const rekap = document.getElementById('rekapBody'); rekap.innerHTML = '';
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const uAnsVal = sel ? sel.value : null;
+            const uAnsText = sel ? s.o[uAnsVal.charCodeAt(0) - 97] : "Tidak Dijawab";
+            const cAnsText = s.o[s.a.charCodeAt(0) - 97];
+            const isC = uAnsVal === s.a; if(isC) benar++;
+            rekap.innerHTML += `<tr><td style="text-align:center">${i+1}</td><td><strong>${s.q}</strong><br><span style="color: ${isC ? 'green' : 'red'}">Jawaban Anda: ${uAnsText}</span><br><span style="color: black">Kunci Jawaban: ${cAnsText}</span></td><td style="text-align:center" class="${isC?'status-benar':'status-salah'}">${isC?'BENAR':'SALAH'}</td></tr>`;
+        });
+        document.getElementById('scoreText').textContent = (benar / 8.3).toFixed(1);
+        document.getElementById('soalContainer').style.display = 'none';
+        document.getElementById('navFooter').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    async function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFontSize(16);
+        doc.text("HASIL SIMULASI CAT MS WORD", 105, 15, { align: "center" });
+        doc.setFontSize(12);
+        doc.text("Nama Peserta: " + pesertaName.toUpperCase(), 105, 23, { align: "center" });
+        doc.text("Skor Akhir: " + document.getElementById('scoreText').textContent, 105, 29, { align: "center" });
+        doc.setFontSize(10);
+        doc.text("Persona Research & Consulting | WA: 0877 4251 5786", 105, 36, { align: "center" });
+        
+        const rows = [];
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const uAnsVal = sel ? sel.value : null;
+            const uAnsText = sel ? s.o[uAnsVal.charCodeAt(0) - 97] : "-";
+            const cAnsText = s.o[s.a.charCodeAt(0) - 97];
+            rows.push([i+1, s.q + "\nJawaban Anda: " + uAnsText + "\nKunci: " + cAnsText, uAnsVal === s.a ? "BENAR" : "SALAH"]);
+        });
+
+        doc.autoTable({
+            head: [['No', 'Pertanyaan & Jawaban', 'Status']],
+            body: rows,
+            startY: 45,
+            theme: 'grid',
+            headStyles: { fillColor: [0, 0, 0] },
+            columnStyles: { 0: { cellWidth: 10 }, 2: { cellWidth: 20 } }
+        });
+        doc.save("Pembahasan_CAT_" + pesertaName.replace(/\s+/g, '_') + ".pdf");
+    }
+    updateUI();
+</script>
+</body>
+</html>

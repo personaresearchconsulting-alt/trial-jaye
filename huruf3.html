@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id" oncontextmenu="return false" onselectstart="return false">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>Assessment - Persona Research & Consulting</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root{--navy:#0b2340;--gold:#d4a017;--gray:#f1f5f9;--danger:#c0392b;--success:#27ae60;--blue:#2980b9;--dark-cat:#334155}
+        body { -webkit-user-select: none; user-select: none; margin:0; font-family:'Inter',sans-serif; background:#e2e8f0; display:flex; justify-content:center; padding:10px; color:#071130; overflow-x:hidden }
+        input { user-select: auto !important; -webkit-user-select: auto !important; cursor: text !important; }
+        .wrap{width:100%; max-width:980px; background:#fff; border-top:6px solid var(--navy); border-radius:8px; min-height:95vh; padding:25px; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,0.1); position:relative; display:flex; flex-direction:column}
+        header{border-bottom:2px solid var(--gray); padding-bottom:15px; margin-bottom:20px; display:flex; flex-direction:column; align-items:center}
+        .title-area h1{margin:0; font-size:24px; color:var(--navy); text-align:center; text-transform: uppercase; letter-spacing:1px}
+        #loginBox{text-align:center; padding:50px 0; flex-grow:1}
+        .login-card{display:inline-block; background:var(--gray); padding:35px; border-radius:12px; border:1px solid #cbd5e1}
+        input{display:block; width:280px; padding:12px; margin:10px auto; border:2px solid #cbd5e1; border-radius:6px; font-size:16px; outline:none; text-align:center; background: white;}
+        .btn-start{background:var(--navy); color:var(--gold); padding:12px 45px; border:none; border-radius:6px; font-weight:800; cursor:pointer; font-size:16px}
+        #topRow{display:none; flex-direction: column; align-items: center; margin-top: 15px;}
+        .timer-box{font-size: 50px; font-weight: 900; color: #000; font-family: 'Courier New', monospace;}
+        #kolomInfo{font-weight: bold; color: var(--navy); font-size: 18px; margin-top: 5px; background: #e2e8f0; padding: 5px 30px; border-radius: 20px;}
+        #prepOverlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.98); z-index: 1000; flex-direction: column; justify-content: center; align-items: center; }
+        #countdownText { font-size: 150px; font-weight: 900; color: var(--navy); }
+        #testArea{flex-grow:1; display:none}
+        .acuan-container{width:100%; max-width:520px; margin:0 auto 30px}
+        .acuan{width:100%; border-collapse:collapse; table-layout:fixed}
+        .acuan td{border:1px solid #cbd5e1; height:65px; text-align:center; font-size:36px; font-weight:900; background:#fff; color:var(--navy)}
+        .acuan td.label{background:var(--gray); font-size:18px; height:40px; color:#475569}
+        .soal-text{font-size:65px; font-weight:900; letter-spacing:15px; background:#f8fafc; padding:25px 50px; border-radius:15px; display:inline-block; border:2px solid var(--gray); margin-bottom: 20px}
+        .pilihan-container{display:flex; justify-content:center; gap:15px; margin-top:30px}
+        .pilihan-btn {width:70px; height:70px; font-size:30px; font-weight:800; cursor:pointer; border:1px solid #94a3b8; background:#fff; border-radius:4px; color:var(--navy); outline: none;}
+        .pilihan-btn:active { background: var(--dark-cat); color: #fff; }
+        #hasilArea{display:none; flex-grow:1}
+        table.hasil{width:100%; border-collapse:collapse; margin-top:25px}
+        table.hasil th, table.hasil td{border:1px solid #e2e8f0; padding:12px; text-align:center}
+        .summary-cards{display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; margin:25px 0;}
+        .card-skor{background:#fff; padding:18px; border-radius:12px; text-align:center; border:1px solid #e2e8f0;}
+        .val-skor { font-size: 32px; font-weight: 900; display: block; line-height: 1;}
+        .kat-badge { display:inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-top: 8px; text-transform: uppercase;}
+        .card-akhir { grid-column: span 2; background: var(--navy) !important; color: white !important; border: none;}
+        .card-akhir .val-skor { font-size: 45px !important; color: white !important; }
+        .narasi-box { background: #f8fafc; border-radius: 12px; padding: 20px; margin-top: 20px; border: 1px solid #e2e8f0; line-height: 1.6; }
+        .narasi-item { margin-bottom: 15px; border-left: 4px solid var(--navy); padding-left: 15px; }
+        .narasi-item b { color: var(--navy); display: block; margin-bottom: 4px; }
+        .bg-sukses { background: #dcfce7; color: #166534; }
+        .bg-warning { background: #fef9c3; color: #854d0e; }
+        .bg-bahaya { background: #fee2e2; color: #991b1b; }
+        .permanent-footer { margin-top: auto; padding-top: 20px; text-align: center; font-size: 13px; color: #475569; }
+    </style>
+</head>
+<body onkeydown="return (event.keyCode != 123)">
+    <div class="wrap">
+        <div id="prepOverlay"><div id="prepMsg" style="font-weight:bold">BERSIAP...</div><div id="countdownText">3</div></div>
+        <header><div class="title-area"><h1>Tes Kecermatan</h1></div><div id="topRow"><div class="timer-box" id="timer">00:00:60</div><div id="kolomInfo">KOLOM: 1 / 10</div></div></header>
+        <div id="loginBox"><div class="login-card"><h3>LOGIN PESERTA</h3><input id="username" type="text" placeholder="Ketik Nama Peserta" /><button class="btn-start" onclick="startLogin()">MULAI TES</button></div></div>
+        <div id="testArea"><div class="acuan-container"><table class="acuan" id="acuanTable"></table></div><div style="text-align:center"><div id="soal" class="soal-text">---</div></div><div id="pilihan" class="pilihan-container"></div></div>
+        <div id="hasilArea">
+            <h2 style="text-align:center">HASIL TES HURUF HILANG</h2>
+            <div id="namaHasil" style="text-align:center;font-weight:900;font-size:22px;color:var(--navy);margin-bottom:20px"></div>
+            <div id="summaryBox" class="summary-cards"></div>
+            <div class="narasi-box" id="narasiInterpretasi"></div>
+            <table class="hasil"><thead><tr style="background:#f8fafc"><th>KOLOM</th><th>TERJAWAB</th><th>BENAR</th><th>SALAH</th><th>SELISIH</th></tr></thead><tbody id="tbodyHasil"></tbody></table>
+            <div style="max-width:800px;margin:40px auto"><canvas id="chartPauli"></canvas></div>
+        </div>
+        <footer class="permanent-footer"><b>Persona Research & Consulting</b><br>WA: 0877 4251 5786</footer>
+    </div>
+<script>
+    const EXP_DATE = new Date("2026-07-01");
+    if (new Date() > EXP_DATE) {
+        document.body.innerHTML = "<div style='text-align:center; margin-top:100px;'><h3>MAAF, SESI TES TELAH BERAKHIR.</h3><p>Silakan hubungi administrator Persona Research & Consulting.</p></div>";
+    }
+
+    function shuffleArr(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    const BANK_STR = shuffleArr(["PLRTZ","BKNMW","SJHGD","VXFQC","YDPAS","ZREKT","LMONB","WUVXG","YIFSA","QCPRT"]);
+    
+    let currentIdx = 0, timerLeft = 60, interval = null, results = [], username = "";
+    let activeString = "";
+
+    function startLogin() {
+        const u = document.getElementById('username').value;
+        if(!u) return alert('Nama wajib diisi!');
+        username = u; document.getElementById('loginBox').style.display = 'none';
+        triggerCountdown();
+    }
+    function triggerCountdown() {
+        const overlay = document.getElementById('prepOverlay');
+        const countText = document.getElementById('countdownText');
+        overlay.style.display = 'flex';
+        let count = 3; countText.textContent = count;
+        let t = setInterval(() => {
+            count--; if(count > 0) countText.textContent = count;
+            else { clearInterval(t); overlay.style.display = 'none'; startCol(); }
+        }, 1000);
+    }
+    function startCol() {
+        timerLeft = 60;
+        document.getElementById('topRow').style.display = 'flex';
+        document.getElementById('testArea').style.display = 'block';
+        document.getElementById('kolomInfo').textContent = `KOLOM: ${currentIdx + 1} / 10`;
+        if(!results[currentIdx]) results.push({t:0, b:0, s:0});
+        activeString = shuffleArr([...BANK_STR[currentIdx]]).join('');
+        renderAcuan(activeString);
+        nextSoal();
+        interval = setInterval(() => {
+            timerLeft--; document.getElementById('timer').textContent = `00:00:${String(timerLeft).padStart(2,'0')}`;
+            if(timerLeft <= 0) { clearInterval(interval); currentIdx++; if(currentIdx < 10) triggerCountdown(); else showFinal(); }
+        }, 1000);
+    }
+    function renderAcuan(str) {
+        let h1 = '<tr>', h2 = '<tr>';
+        [...str].forEach((c, i) => { h1 += `<td>${c}</td>`; h2 += `<td class="label">${String.fromCharCode(65+i)}</td>`; });
+        document.getElementById('acuanTable').innerHTML = h1+'</tr>'+h2+'</tr>';
+    }
+    function nextSoal() {
+        const mIdx = Math.floor(Math.random()*5);
+        const correct = String.fromCharCode(65+mIdx);
+        const chars = [...activeString];
+        const display = chars.filter((_,i) => i !== mIdx);
+        shuffleArr(display);
+        document.getElementById('soal').textContent = display.join(' ');
+        const cont = document.getElementById('pilihan');
+        cont.innerHTML = '';
+        ['A','B','C','D','E'].forEach(l => {
+            const btn = document.createElement('button'); btn.className = 'pilihan-btn'; btn.textContent = l;
+            btn.onclick = () => { results[currentIdx].t++; if(l === correct) results[currentIdx].b++; else results[currentIdx].s++; nextSoal(); };
+            cont.appendChild(btn);
+        });
+    }
+
+    function getKatPolri(val, type) {
+        if(type === 'kecepatan') {
+            if(val >= 40) return {t:'Sangat Baik', c:'bg-sukses'};
+            if(val >= 30) return {t:'Baik', c:'bg-sukses'};
+            if(val >= 20) return {t:'Cukup', c:'bg-warning'};
+            return {t:'Butuh Latihan', c:'bg-bahaya'};
+        }
+        if(type === 'ketelitian') {
+            if(val <= 2) return {t:'Sangat Baik', c:'bg-sukses'};
+            if(val <= 8) return {t:'Baik', c:'bg-sukses'};
+            return {t:'Belum Teliti', c:'bg-bahaya'};
+        }
+        if(type === 'kestabilan') {
+            if(val <= 4) return {t:'Sangat Stabil', c:'bg-sukses'};
+            return {t:'Kurang Stabil', c:'bg-bahaya'};
+        }
+    }
+
+    function showFinal() {
+        document.getElementById('testArea').style.display = 'none';
+        document.getElementById('topRow').style.display = 'none';
+        document.getElementById('hasilArea').style.display = 'block';
+        document.getElementById('namaHasil').textContent = username.toUpperCase();
+
+        const dataTerisi = results.map(r => r.t);
+        const minValCol = dataTerisi.length > 0 ? Math.min(...dataTerisi) : 0;
+        const maxValCol = dataTerisi.length > 0 ? Math.max(...dataTerisi) : 0;
+        const rangeVal = maxValCol - minValCol;
+        const totalSalah = results.reduce((a,b)=>a+b.s,0);
+        const totalBenar = results.reduce((a,b)=>a+b.b,0);
+
+        let skorUtama = (totalBenar / 500) * 100;
+        if(skorUtama > 100) skorUtama = 100;
+
+        let isTMS = (minValCol < 15) || (results.length < 10);
+        if(isTMS) { skorUtama = skorUtama * 0.25; }
+
+        const nilaiAkhir = skorUtama * 0.4;
+        const kKec = getKatPolri(minValCol, 'kecepatan');
+        const kKet = getKatPolri(totalSalah, 'ketelitian');
+        const kKes = getKatPolri(rangeVal, 'kestabilan');
+        
+        document.getElementById('summaryBox').innerHTML = `
+            <div class="card-skor"><b>KECEPATAN (MIN)</b><span class="val-skor" style="color:var(--blue)">${minValCol}</span><span class="kat-badge ${kKec.c}">${kKec.t}</span></div>
+            <div class="card-skor"><b>KETELITIAN (SALAH)</b><span class="val-skor" style="color:var(--danger)">${totalSalah}</span><span class="kat-badge ${kKet.c}">${kKet.t}</span></div>
+            <div class="card-skor"><b>KESTABILAN (RANGE)</b><span class="val-skor" style="color:var(--gold)">${rangeVal}</span><span class="kat-badge ${isTMS ? 'bg-bahaya' : kKes.c}">${isTMS ? 'Butuh Fokus' : kKes.t}</span></div>
+            <div class="card-skor"><b>SKOR PRODUKTIVITAS</b><span class="val-skor">${skorUtama.toFixed(2)}</span><span class="kat-badge ${isTMS ? 'bg-bahaya':'bg-sukses'}">${isTMS ? 'BELUM OPTIMAL' : 'KOMPETEN'}</span></div>
+            <div class="card-akhir card-skor"><b>NILAI AKHIR (x0.4)</b><span class="val-skor">${nilaiAkhir.toFixed(2)}</span></div>
+        `;
+
+        let narasiHTML = `<h3 style="margin-top:0; color:var(--navy)">Analisis Stamina Kerja:</h3>`;
+        narasiHTML += `<div class="narasi-item"><b>Produktivitas:</b> Total jawaban benar Anda adalah ${totalBenar} dari target ideal.</div>`;
+        if(isTMS) {
+            narasiHTML += `<div class="narasi-item" style="border-left-color:#e67e22; background:#fff9f2"><b>EVALUASI:</b> Performa pengerjaan belum merata atau di bawah batas minimum (15 soal per kolom). Disarankan untuk melatih konsistensi ritme kerja agar tetap stabil hingga kolom terakhir.</div>`;
+        }
+        document.getElementById('narasiInterpretasi').innerHTML = narasiHTML;
+
+        let h = ''; results.forEach((r, i) => { let sel = i === 0 ? 0 : r.t - results[i-1].t; h += `<tr><td>${i+1}</td><td>${r.t}</td><td>${r.b}</td><td>${r.s}</td><td>${sel > 0 ? '+'+sel : sel}</td></tr>`; });
+        document.getElementById('tbodyHasil').innerHTML = h;
+        new Chart(document.getElementById('chartPauli'), { type: 'line', data: { labels: [1,2,3,4,5,6,7,8,9,10], datasets: [{ label: 'Stamina Kerja', data: dataTerisi, borderColor: '#0b2340', borderWidth: 3, tension: 0.2, fill: true, backgroundColor: 'rgba(11, 35, 64, 0.05)' }] }, options: { scales: { y: { beginAtZero: true, max: 70 } } } });
+    }
+</script>
+</body>
+</html>
